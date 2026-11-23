@@ -1128,3 +1128,483 @@ udp.port == 443
 
 ## 第三章   HTTP报文内的HTTP信息
 
+用于 HTTP 协议交互的信息被称为 HTTP 报文
+
+请求端（客户端）的HTTP 报文叫做请求报文，响应端（服务器端）的叫做响应报文，HTTP报文本身是由多行（用 CR+LF 作换行符）数据构成的字符串文本
+
+> 用 CR+LF 作换行符是什么意思呢？
+>
+> 假设你正在使用一台老式打字机：
+>
+> - **CR（回车）**：把打字机的打印位置移动到当前行最左边。
+> - **LF（换行）**：让纸张向上移动一行，使打印位置来到下一行。
+>
+> 下面是一个简单的 HTTP 请求报文：
+>
+> ```
+> GET /index.html HTTP/1.1
+> Host: www.example.com
+> User-Agent: Mozilla/5.0
+> Accept: text/html
+> ```
+>
+> 为了方便阅读，我把它写成了普通的多行文本。
+>
+> 实际上，每一行末尾都有一个 CR+LF 换行符。
+>
+> 可以理解为：
+>
+> ```
+> GET /index.html HTTP/1.1\r\n
+> Host: www.example.com\r\n
+> User-Agent: Mozilla/5.0\r\n
+> Accept: text/html\r\n
+> \r\n
+> ```
+
+### 3.1   HTTP报文的结构
+
+请求报文：
+
+由上自下分别是：报文首部，空行，报文主体
+
+详细划分则为：请求行，请求首部字段，通用首部字段，实体首部字段，其他
+
+
+
+响应报文：
+
+由上自下分别是：报文首部，空行，报文主体
+
+详细划分为：状态行，响应首部字段，通用首部字段，实体首部字段，其他
+
+### 3.2   编码提升传输速率
+
+HTTP 在传输数据时可以按照数据原貌直接传输，但也可以在传输过程中通过编码提升传输速率
+
+通过在传输时编码，能有效地处理大量的访问请求
+
+但是，编码的操作需要计算机来完成，因此会消耗更多的CPU 等资源
+
+#### 3.2.1   报文主体和实体主体的差异
+
+- 报文（message）
+
+是 HTTP 通信中的基本单位，由 8 位组字节流（octet sequence，其中 octet 为 8 个比特）组成，通过 HTTP 通信传输。
+
+- 实体（entity）
+
+作为请求或响应的有效载荷数据（补充项）被传输，其内容由实体首部和实体主体组成。
+
+> **实体可以理解为：**
+>
+> - 实体首部：描述实体的信息，例如内容类型、长度等。
+> - 实体主体：真正的数据。
+
+
+
+HTTP 报文的主体用于传输请求或响应的实体主体
+
+通常，报文主体等于实体主体。只有当传输中进行编码操作时，实体主体的内容发生变化，才导致它和报文主体产生差异。
+
+> **由 8 位组字节流组成是什么意思？**
+>
+> bit（比特）：最小的数据单位，只有 0 和 1
+>
+> byte（字节）：8 个 bit
+>
+> octet（八位组）：明确表示由 8 个 bit 组成的数据单位
+>
+> 例如：
+>
+> ```
+> 01001000
+> ```
+>
+> 这就是一个 octet，也就是 8 个比特
+
+#### 3.2.2   压缩传输的内容编码
+
+内容编码指明应用在实体内容上的编码格式，并保持实体信息原样压缩。内容编码后的实体由客户端接收并负责解码。
+
+常用的内容编码有以下几种
+
+-  gzip（GNU zip）
+- compress（UNIX 系统的标准压缩）
+-  deflate（zlib）
+-  identity（不进行编码）
+
+> 内容编码就是服务器为了减少数据传输量，先把要发送的数据压缩，再发送给客户端，由客户端解压缩后还原原始数据。
+>
+> gzip 是目前 Web 中非常常见的压缩格式
+
+#### 3.2.3   分割发送的分块传输编码
+
+在 HTTP 通信过程中，请求的编码实体资源尚未全部传输完成之前，浏览器无法显示请求页面。在传输大容量数据时，通过把数据分割成多块，能够让浏览器逐步显示页面。
+
+这种把实体主体分块的功能称为分块传输编码（Chunked Transfer Coding）
+
+分块传输编码会将实体主体分成多个部分（块）
+
+每一块都会用十六进制来标记块的大小，而实体主体的最后一块会使用 “0(CR+LF)” 来标记
+
+使用分块传输编码的实体主体会由接收的客户端负责解码，恢复到编码前的实体主体
+
+HTTP/1.1 中存在一种称为传输编码（Transfer Coding）的机制，它可以在通信时按某种编码方式传输，但只定义作用于分块传输编码中
+
+### 3.3   发送多种数据的多部分对象集合
+
+**什么是多部分对象集合（Multipart）**
+
+**核心定义：多部分对象集合是一种将多个不同类型的数据组合在同一个报文主体中进行传输的机制。**
+
+两种常见类型：
+
+- **multipart/form-data**
+
+**用途：Web 表单提交，尤其是文件上传**
+
+例如，你在网站上填写资料并上传头像，浏览器就可以使用 `multipart/form-data` 将表单字段和文件一起发送给服务器
+
+```
+POST /upload HTTP/1.1
+Host: example.com
+Content-Type: multipart/form-data; boundary=AaB03x
+
+--AaB03x
+Content-Disposition: form-data; name="field1"
+
+Joe Blow
+--AaB03x
+Content-Disposition: form-data; name="pics"; filename="file1.txt"
+Content-Type: text/plain
+
+这里是 file1.txt 的文件内容
+--AaB03x--
+```
+
+Content-Type: multipart/form-data;
+
+声明报文主体采用多部分表单格式
+
+boundary=AaB03x
+
+指定各个数据部分之间的分隔字符串
+
+Content-Disposition: 
+
+描述当前部分的处理方式和表单字段信息
+
+name="field1"
+
+表单字段名称
+
+Joe Blow
+
+该字段提交的实际内容
+
+filename="file1.txt"
+
+上传文件的文件名
+
+Content-Type: text/plain
+
+当前文件部分的数据类型
+
+--AaB03x--
+
+整个 Multipart 数据结束
+
+- **multipart/byteranges**
+
+**用途：HTTP 范围请求与部分内容响应**
+
+先理解一个场景。
+
+假设服务器上有一个大小为 8000 字节的 PDF 文件。
+
+你只需要其中两段数据：
+
+- 第 500～999 字节。
+- 第 7000～7999 字节。
+
+有没有办法只获取指定的数据，而不是下载整个 PDF？
+
+可以！
+
+HTTP 支持范围请求（Range），服务器可以返回指定范围的数据。
+
+```
+GET /document.pdf HTTP/1.1
+Host: example.com
+Range: bytes=500-999,7000-7999
+```
+
+这里的 `Range` 表示客户端希望获取两个字节范围。
+
+如果服务器支持并成功满足这个范围请求，可以返回：
+
+```
+HTTP/1.1 206 Partial Content
+Content-Type: multipart/byteranges; boundary=THIS_STRING_SEPARATES
+
+--THIS_STRING_SEPARATES
+Content-Type: application/pdf
+Content-Range: bytes 500-999/8000
+
+[第一个范围的数据]
+
+--THIS_STRING_SEPARATES
+Content-Type: application/pdf
+Content-Range: bytes 7000-7999/8000
+
+[第二个范围的数据]
+
+--THIS_STRING_SEPARATES--
+```
+
+重点理解：
+
+```
+Content-Range: bytes 500-999/8000
+```
+
+它表示：
+
+- `bytes`：单位是字节。
+- `500-999`：当前返回的数据范围。
+- `/8000`：整个文件的总长度是 8000 字节。
+
+注意：HTTP 状态码 206 表示部分内容响应，但不代表一定使用 Multipart。如果只请求一个范围，服务器可以直接返回单个范围的数据，不需要使用 `multipart/byteranges`。
+
+
+
+**结合网络安全，为什么要学习 Multipart？**
+
+它在 Web 安全领域很实用。
+
+例如，后续学习文件上传漏洞时，你会经常看到这样的请求：
+
+```
+POST /upload HTTP/1.1
+Host: example.com
+Content-Type: multipart/form-data; boundary=----WebKitBoundary
+
+------WebKitBoundary
+Content-Disposition: form-data; name="file"; filename="test.php"
+Content-Type: application/octet-stream
+
+[文件内容]
+------WebKitBoundary--
+```
+
+安全人员需要关注：
+
+- 上传的文件名是否可以被用户控制？
+- 文件扩展名是否经过验证？
+- 服务端是否只检查了客户端提供的 Content-Type？
+- 是否存在路径穿越问题？
+- 上传的文件是否可能被服务器当作脚本执行？
+
+### 3.4   内容协商返回最合适的内容
+
+**服务器如何根据客户端的需求，选择最适合返回给客户端的资源**
+
+**内容协商依据哪些 HTTP 首部字段？**
+
+**1. Accept**
+
+**作用：告诉服务器，客户端能够接受什么媒体类型**
+
+```
+Accept: text/html, application/json
+```
+
+表示客户端可以接受：
+
+- `text/html`：HTML 文档。
+- `application/json`：JSON 数据。
+
+**2. Accept-Charset**
+
+**作用：告诉服务器，客户端能够接受什么字符集**
+
+```
+Accept-Charset: utf-8
+```
+
+表示客户端希望接收 UTF-8 字符集的数据
+
+**3. Accept-Encoding**
+
+**作用：告诉服务器，客户端支持哪些内容编码方式**
+
+```
+Accept-Encoding: gzip, br, zstd
+```
+
+表示客户端支持：
+
+- gzip
+- br（Brotli）
+- zstd
+
+服务器可以根据客户端支持的编码方式选择压缩响应
+
+**4. Accept-Language**
+
+**作用：告诉服务器，客户端偏好什么语言的内容**
+
+```
+Accept-Language: zh-CN, en-US
+```
+
+表示：
+
+- 优先接受简体中文。
+- 其次接受美式英语。
+
+服务器可以根据这个信息返回对应语言的页面。
+
+再看一个例子：
+
+```
+Accept-Language: en-US, zh-CN;q=0.8
+```
+
+这里出现了一个新东西：`q`。
+
+它叫作质量因子（Quality Value），用于表示客户端对不同选项的相对偏好程度。
+
+- `en-US`：默认 q 值为 1。
+- `zh-CN;q=0.8`：偏好程度为 0.8。
+
+q 值范围为 0 到 1，数值越高通常表示偏好程度越高。
+
+所以服务器可以优先返回英文页面。
+
+**5. Content-Language**
+
+**作用：描述当前响应内容所使用的自然语言**
+
+例如：
+
+```
+Content-Language: zh-CN
+```
+
+表示当前返回的内容主要使用简体中文
+
+注意它和 Accept-Language 的区别：
+
+- Accept-Language：客户端希望接收什么语言。
+- Content-Language：服务器实际返回的内容属于什么语言。
+
+**Accept 开头的字段，通常是客户端在表达自己能接受什么；Content 开头的字段，通常是在描述服务器实际返回的内容。**
+
+
+
+**内容协商的三种技术类型**
+
+**1. 服务器驱动协商（Server-driven Negotiation）**
+
+**由服务器决定返回哪个版本**
+
+优点：
+
+- 用户不需要手动选择。
+- 服务器可以自动处理。
+- 对用户来说操作简单。
+
+缺点：
+
+- 客户端提供的偏好信息不一定完全符合用户真实需求。
+- 服务器需要处理不同版本的资源和选择逻辑。
+- 服务器可能无法准确判断用户最想要的版本。
+
+**2. 客户端驱动协商（Agent-driven Negotiation）**
+
+**由客户端决定使用哪个版本**
+
+这里的 Agent 可以理解为用户代理，例如浏览器
+
+优点：
+
+- 用户可以主动选择自己想要的版本。
+- 能够减少服务器自动判断不准确的问题。
+
+缺点：
+
+- 需要额外的选择逻辑或交互。
+- 用户可能需要多进行一些操作。
+
+**3. 透明协商（Transparent Negotiation）**
+
+**由服务器和客户端共同参与内容选择**
+
+它结合了服务器驱动和客户端驱动的思路
+
+
+
+**结合实际抓包理解内容协商**
+
+**实操：使用 Chrome DevTools 观察语言协商**
+
+1. 打开 Chrome。
+2. 按 `F12`。
+3. 选择 Network。
+4. 打开一个支持多语言的网站。
+5. 点击第一个 Document 请求。
+6. 查看 Request Headers。
+
+重点找：
+
+```
+Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
+```
+
+然后观察 Response Headers 是否存在：
+
+```
+Content-Language: zh-CN
+```
+
+你就能看到：
+
+- 浏览器告诉服务器自己偏好的语言。
+- 服务器告诉浏览器实际返回内容的语言。
+
+注意：并不是所有网站都会返回 `Content-Language`，也不是所有网站都严格根据 `Accept-Language` 决定语言。有些网站会使用 Cookie、用户账户设置或 URL 路径决定语言。
+
+
+
+**知识补充：内容协商与 Vary**
+
+这里额外补充一个和本节密切相关的首部字段：`Vary`
+
+假设同一个 URI：
+
+```
+https://example.com/
+```
+
+服务器可能根据 `Accept-Language` 返回中文或英文页面。
+
+那么缓存服务器就需要知道：
+
+**这个响应是根据哪个请求首部字段选择出来的？**
+
+服务器可以返回：
+
+```
+Vary: Accept-Language
+```
+
+它告诉缓存系统：响应内容可能随请求中的 `Accept-Language` 不同而变化
+
+这样可以避免缓存系统错误地把中文版页面发送给偏好英文的用户
+
+`Vary` 在 CDN、代理缓存和 Web 性能优化中都很重要
+
+
+
