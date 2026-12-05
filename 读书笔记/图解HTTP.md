@@ -2155,7 +2155,7 @@ HTTP 通信中，除了客户端和服务器，还可以通过三种应用程序
 
 #### 5.2.1   代理
 
-![xxx](C:\Users\21290\Documents\GitHub\cybersecurity-and-cs-notes\images\Python\1.png)
+![xxx](..\images\Python\1.png)
 
 - 基本工作原理
 
@@ -2166,7 +2166,7 @@ HTTP 通信中，除了客户端和服务器，还可以通过三种应用程序
 
 - 多级代理
 
-![ddd](C:\Users\21290\Documents\GitHub\cybersecurity-and-cs-notes\images\Python\2.png)
+![ddd](..\images\Python\2.png)
 
 HTTP 通信可以经过多台代理服务器级联转发
 
