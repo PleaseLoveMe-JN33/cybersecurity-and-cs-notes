@@ -543,9 +543,9 @@ http://物理主机IP:8088
 
 注意：如果希望其他局域网设备访问，还需要考虑物理主机防火墙和局域网访问策略
 
-### 2.3   Host-Only（仅主机模式）
+### 2.4   Host-Only（仅主机模式）
 
-#### 2.3.1   什么是Host-Only模式 ？
+#### 2.4.1   什么是Host-Only模式 ？
 
 Host-Only 是仅主机网络模式；它会在物理主机内部创建一个独立的虚拟网络，使物理主机和虚拟机能够进行通信；默认情况下，该网络不会通过 VMware 自动连接到外部网络；在 VMware 中，默认使用 VMnet1 实现 Host-Only 网络
 
@@ -569,7 +569,7 @@ Host-Only 是仅主机网络模式；它会在物理主机内部创建一个独�
 
 例如：你想在 Windows 主机上运行 Kali Linux，并在另一台虚拟机中部署一台漏洞靶机，可以将两台虚拟机都设置为 Host-Only，这样就能在相对隔离的环境中进行网络通信和安全实验
 
-### 2.4   Custom（自定义网络）
+### 2.5   Custom（自定义网络）
 
 除了 VMware 默认创建的 VMnet0、VMnet1 和 VMnet8，我们还可以通过虚拟网络编辑器创建其他虚拟网络
 
@@ -592,7 +592,7 @@ VMnet5
 
 具体行为取决于虚拟网络编辑器中的配置
 
-### 2.5   LAN Segment（LAN 区段）
+### 2.6   LAN Segment（LAN 区段）
 
 LAN Segment 是 VMware 提供的一种独立虚拟局域网功能；它可以让多台虚拟机加入同一个命名的 LAN 区段，实现虚拟机之间的网络通信。它主要用于多层级网络测试、网络性能分析以及需要隔离虚拟机的实验环境
 
@@ -622,7 +622,7 @@ LAN Segment 是 VMware 提供的一种独立虚拟局域网功能；它可以让
 
 你希望这些虚拟机之间能够通信，但不希望实验网络直接接入物理主机的真实网络；这时可以使用 LAN Segment
 
-### 2.6   同一个网段就一定能够互相访问吗 ？
+### 2.7   同一个网段就一定能够互相访问吗 ？
 
 不一定，两台设备即使处于同一个 IP 子网，也可能因为以下原因无法通信：
 
@@ -635,9 +635,9 @@ LAN Segment 是 VMware 提供的一种独立虚拟局域网功能；它可以让
 
 **同一个网段通常意味着具备直接通信的网络条件，但并不代表一定能够成功通信**
 
-### 2.7   网络安全实验中的应用
+### 2.8   网络安全实验中的应用
 
-#### 2.7.1   Kali Linux 访问互联网
+#### 2.8.1   Kali Linux 访问互联网
 
 需求：
 
@@ -653,7 +653,7 @@ NAT 模式
 
 原因：虚拟机通过物理主机的网络连接访问互联网，不需要额外占用真实局域网中的 IP 地址
 
-#### 2.7.2   Kali Linux 与漏洞靶机通信
+#### 2.8.2   Kali Linux 与漏洞靶机通信
 
 需求：
 
@@ -676,7 +676,7 @@ Host-Only 网络
 
 也可以采用 LAN Segment 构建更加独立的实验环境
 
-#### 2.7.3   Kali Linux 需要上网，同时攻击隔离靶机
+#### 2.8.3   Kali Linux 需要上网，同时攻击隔离靶机
 
 这种情况可以给 Kali Linux 配置两块虚拟网卡：
 
@@ -916,8 +916,1066 @@ net use \\127.0.0.1\ipc$ /delete
 - 删除当前用户会话中建立的网络连接(全部)
 
 ```
+net use * /delete
+```
+
+#### 3.2.6   实操练习
+
+在自己的 Windows 虚拟机中完成下面几个小任务：
+
+1. 查看当前本地用户和用户组
+2. 查看 Administrator 组成员
+3. 创建一个普通测试账户
+4. 查看该账户所属的用户组
+5. 将测试账户加入 Administrators 组，再将其移除
+6. 使用 `net accounts` 查看密码策略
+7. 分别执行 `net session` 和 `net use`，观察输出区别。
+
+#### 3.2.7   信息收集常用命令：用户身份与权限信息
+
+- 查看当前用户
+
+查看当前进程所属的用户身份
+
+```
+whoami
+```
+
+查看当前用户名称及 SID（安全标识符）
+
+```
+/user
+```
+
+- 查看当前访问令牌中包含的安全特权，重点关注特权名称及其状态（Enabled / Disabled）
+
+```
+whoami /priv
+```
+
+- 查看当前用户所属的用户组及组 SID
+
+```
+whoami /groups
+```
+
+- 查看当前计算机上的登录会话（包括用户名、会话名称、会话 ID、登录状态和空闲时间等）
+
+两条命令功能相同
+
+```
+query user
+quser
+```
+
+#### 3.2.8   信息收集常用命令：系统与进程信息
+
+- 查看系统版本及基本信息（操作系统名称、版本、系统类型、安装时间、启动时间、硬件信息及已列出的修补程序（Hotfix）等）
+
+```
+systeminfo
+```
+
+如果要专门查看已安装的更新记录，可以在 PowerShell 中执行
+
+```
+Get-HotFix
+```
+
+- 查看当前运行的进程
+
+```
+tasklist
+```
+
+- 显示进程关联的服务
+
+```
+tasklist /svc
+```
+
+- 查看进程的详细信息
+
+```
+tasklist /v
 
 ```
 
+使用 CSV 格式输出：`tasklist /v /fo csv`，适合保存结果或进行后续数据处理
 
+#### 3.2.9   信息收集常用命令：网络信息收集
+
+- 查看 IP 地址及 DNS 信息
+
+```
+ipconfig /all
+```
+
+重点关注：IP 地址、子网掩码、默认网关、DNS 服务器、MAC 地址（物理地址）、DHCP 配置信息
+
+- 查看网络连接与监听端口
+
+```
+netstat -ano
+```
+
+参数含义：
+
+| 参数 | 作用                       |
+| ---- | -------------------------- |
+| `-a` | 显示活动连接和监听端口     |
+| `-n` | 使用数字形式显示地址和端口 |
+| `-o` | 显示对应进程的 PID         |
+
+只查看 TCP 监听端口：`netstat -ano | findstr LISTENING`
+
+根据 PID 查询对应进程：`tasklist /FI "PID eq 1234"`，将 `1234` 替换为实际 PID
+
+- 查看 3389 端口（远程桌面常用端口）
+
+```
+netstat -ano | findstr ":3389" | findstr "LISTENING"
+```
+
+检查本机 TCP 3389 端口是否处于监听状态；监听不代表外部一定可以访问，还需要检查防火墙、远程桌面服务和网络策略
+
+- 查看本机 IP 路由表
+
+```
+route print
+```
+
+重点关注：网络目标、网络掩码、网关、网络接口、路由跃点数（Metric）
+
+- 查看本机 ARP 缓存中的 IP 地址与 MAC 地址对应关系
+
+```
+arp -a
+```
+
+ARP 缓存只反映本机已经学习到的邻居映射，不代表整个局域网的完整设备列表
+
+#### 3.2.10   信息收集常用命令：凭证与身份验证信息
+
+- 查看当前用户保存的凭证条目，通常可以看到目标名称、用户名等信息
+
+```
+cmdkey /list
+```
+
+该命令不会直接显示已保存密码的明文
+
+- 查看当前登录会话缓存的 Kerberos 票据
+
+```
+klist
+```
+
+重点关注：
+
+|      单词       |     代表含义     |
+| :-------------: | :--------------: |
+|     Client      |    客户端身份    |
+|     Server      |     目标服务     |
+|  Ticket Flags   |     票据标志     |
+|   Start Time    | 票据开始有效时间 |
+|    End Time     |   票据过期时间   |
+| Encryption Type |     加密类型     |
+
+`cmdkey`是查看 Windows 保存的凭证条目；`klist`是查看 Kerberos 认证票据；**二者不是同一种凭证**
+
+- 在支持该传统入口的 Windows 版本中，可打开保存的用户名和密码管理界面
+
+```
+rundll32.exe keymgr.dll,KRShowKeyMgr
+```
+
+#### 3.2.11   信息收集常用命令：文件与目录信息收集
+
+- 仅显示 C:\Users 目录下的文件夹和文件名称（常用于快速了解本机用户配置目录）
+
+```
+dir /b C:\Users
+```
+
+- 递归搜索 D 盘中名称匹配 `header.jpg` 的文件，并显示完整路径
+
+```
+dir /b /s D:\header.jpg
+```
+
+`/b`：仅显示名称或路径，不显示详细信息
+
+`/s`：搜索当前目录及所有子目录
+
+- 递归搜索指定目录及子目录中 `.conf` 文件内包含 `password` 的文本行
+
+```
+findstr /s /i /n /c:"password" "C:\指定目录\*.conf"
+```
+
+参数：
+
+| 参数  | 作用                           |
+| ----- | ------------------------------ |
+| `/s`  | 搜索子目录                     |
+| `/i`  | 忽略大小写                     |
+| `/n`  | 显示匹配行的行号               |
+| `/c:` | 将指定字符串作为完整搜索字符串 |
+
+建议将搜索范围限定在需要检查的应用配置目录，不要无目的地扫描整个 C 盘；搜索结果也不一定代表真实密码，可能只是配置项名称或普通文本
+
+- 在 C:\Windows 目录及其子目录中递归查找 Bluetooth.dll
+
+```
+where /R C:\Windows Bluetooth.dll
+```
+
+`/R`：指定递归搜索的起始目录
+
+#### 3.2.12   注册表相关命令：注册表基础
+
+注册表（Windows Registry）是 Windows 用于存储系统、硬件、软件及用户配置的数据库
+
+常见根键：
+
+| 根键 | 含义                                      |
+| ---- | ----------------------------------------- |
+| HKLM | HKEY_LOCAL_MACHINE，计算机级配置          |
+| HKCU | HKEY_CURRENT_USER，当前用户配置           |
+| HKCR | HKEY_CLASSES_ROOT，文件关联及组件注册信息 |
+| HKU  | HKEY_USERS，用户配置文件                  |
+| HKCC | HKEY_CURRENT_CONFIG，当前硬件配置         |
+
+常见操作：
+
+```
+reg query    REM 查询注册表
+reg add      REM 添加或修改注册表项
+reg delete   REM 删除注册表项
+reg export   REM 导出注册表项
+reg import   REM 导入注册表文件
+```
+
+#### 3.2.13   注册表相关命令：RDP 远程桌面配置
+
+- 查看 RDP 默认端口（查看远程桌面服务使用的 TCP 端口）
+
+```
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" /v PortNumber
+```
+
+注册表中通常以十六进制显示，默认 3389 对应 `0xD3D`
+
+- 查看是否启用远程桌面
+
+```
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections
+```
+
+0：允许远程桌面连接
+
+1：禁止远程桌面连接
+
+- 远程桌面开关配置
+
+仅在自己的授权实验环境中修改
+
+```
+REM 允许远程桌面连接
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 0 /f
+
+REM 禁止远程桌面连接
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 1 /f
+```
+
+- 查看网络级身份验证（NLA）
+
+建议保持 NLA 开启，避免降低远程桌面的身份验证保护
+
+```
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" /v UserAuthentication
+```
+
+0：不要求 NLA
+
+1：要求 NLA
+
+#### 3.2.14   注册表相关命令：RDP 历史连接记录
+
+- 查看当前用户保存的 RDP 最近连接记录（MRU）
+
+```
+reg query "HKCU\Software\Microsoft\Terminal Server Client\Default"
+```
+
+常见值包括 `MRU0`、`MRU1` 等
+
+- 查看保存的 RDP 服务器记录
+
+```
+reg query "HKCU\Software\Microsoft\Terminal Server Client\Servers" /s
+```
+
+这些属于用户侧连接记录，不等于完整的成功登录审计日志
+
+#### 3.2.15   注册表相关命令：Windows 凭证安全相关注册表
+
+- WDigest 凭证缓存
+
+注册表位置
+
+```
+HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest
+```
+
+查询配置
+
+```
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest" /v UseLogonCredential
+```
+
+`UseLogonCredential` 控制 WDigest 是否保留可重复使用的登录凭证
+
+`UseLogonCredential` 控制 WDigest 是否保留可重复使用的登录凭证。
+
+| 值   | 含义                 |
+| ---- | -------------------- |
+| 0    | 不启用该凭证缓存行为 |
+| 1    | 启用该凭证缓存行为   |
+
+安全建议：保持禁用，现代 Windows 通常默认不启用 WDigest 凭证缓存
+
+这是一个重要的凭证安全检查点，不应将其开启作为日常信息收集操作
+
+- SAM 与 SYSTEM 注册表配置单元
+
+相关位置
+
+```
+HKLM\SAM
+HKLM\SYSTEM
+```
+
+SAM：保存本地账户数据库相关信息
+
+SYSTEM：包含系统启动和安全相关配置，其中包含离线分析 SAM 数据所需的重要信息
+
+SAM 与 SYSTEM 配置单元属于高度敏感的凭证材料，导出两者不是普通的注册表查询，而属于可能用于离线提取账户密码哈希的凭证获取操作，不应作为日常信息收集命令使用
+
+#### 3.2.16   注册表相关命令：远程管理与认证配置
+
+- LocalAccountTokenFilterPolicy
+
+注册表位置
+
+```
+HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+```
+
+查看配置
+
+```
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v LocalAccountTokenFilterPolicy
+```
+
+该配置与远程 UAC（用户账户控制）令牌过滤有关
+
+| 值                     | 含义                               |
+| ---------------------- | ---------------------------------- |
+| 0 或不存在（默认行为） | 保留远程本地账户的令牌过滤         |
+| 1                      | 对远程本地管理员账户取消该令牌过滤 |
+
+设置为 1 可能增加远程管理和横向移动风险，不应简单理解为给所有管理员账户授权
+
+- Restricted Admin Mode
+
+注册表位置
+
+```
+HKLM\SYSTEM\CurrentControlSet\Control\Lsa
+```
+
+查看配置
+
+```
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin
+```
+
+| 值   | 含义                       |
+| ---- | -------------------------- |
+| 0    | 启用 Restricted Admin Mode |
+| 1    | 禁用 Restricted Admin Mode |
+
+Restricted Admin Mode 是 RDP 的一种受限管理模式，涉及远程凭证保护
+
+安全研究中需要特别注意：该模式也曾被用于 Pass-the-Hash（哈希传递）相关攻击场景，不要将其简单理解为普通的远程桌面开关
+
+- CredSSP 加密预言机修正
+
+注册表位置
+
+```
+HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\CredSSP\Parameters
+```
+
+查看配置
+
+```
+reg query "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\CredSSP\Parameters" /v AllowEncryptionOracle
+```
+
+该配置用于控制 CredSSP 对加密预言机漏洞的兼容性处理
+
+| 值   | 含义                                          |
+| ---- | --------------------------------------------- |
+| 0    | Force Updated Clients，强制使用更新后的客户端 |
+| 1    | Mitigated，缓解模式                           |
+| 2    | Vulnerable，允许不安全的旧版兼容行为          |
+
+安全建议：不要把数值 2 当作通用修复方案，应优先更新系统及客户端，并根据实际兼容要求配置策略
+
+#### 3.2.17   注册表相关命令：软件注册表信息查询
+
+- 搜索 Foxmail 相关注册表信息
+
+```
+reg query HKLM /f foxmail /t REG_SZ /s
+```
+
+作用：在 HKLM 注册表中递归搜索包含 `foxmail` 的 REG_SZ 字符串值
+
+| 参数 | 含义             |
+| ---- | ---------------- |
+| `/f` | 指定搜索内容     |
+| `/t` | 指定注册表值类型 |
+| `/s` | 递归搜索子项     |
+
+注意：软件信息也可能保存在 HKCU 或其他注册表位置，因此搜索不到不代表软件没有安装
+
+#### 3.2.18   核心思考
+
+注册表信息收集可以归纳为四个方向：
+
+1. 远程访问：RDP 是否启用、使用什么端口、是否要求 NLA？
+2. 连接痕迹：当前用户曾保存过哪些远程桌面目标？
+3. 凭证保护： WDigest、SAM、SYSTEM 等安全机制是否存在风险？
+4. 远程认证： LocalAccountTokenFilterPolicy、Restricted Admin、CredSSP 配置是否符合安全要求？
+
+**核心观点：注册表不仅记录系统配置，也能反映系统的安全边界**
+
+#### 3.2.19   文件下载相关命令：CertUtil 下载
+
+CertUtil 是 Windows 自带的证书管理工具，也可以利用其 URL 缓存功能获取网络文件
+
+```
+certutil -urlcache -split -f http://127.0.0.1:8080/nc.txt C:\nc.txt
+```
+
+| 参数        | 作用               |
+| ----------- | ------------------ |
+| `-urlcache` | 操作 URL 缓存      |
+| `-split`    | 拆分相关数据       |
+| `-f`        | 强制获取并更新缓存 |
+| URL         | 文件下载地址       |
+| 本地路径    | 文件保存位置       |
+
+查看或删除指定 URL 的缓存记录
+
+```
+certutil -urlcache http://127.0.0.1:8080/nc.txt delete
+```
+
+注意：删除的是 CertUtil URL 缓存条目，不代表删除 Windows 系统日志或其他下载记录
+
+#### 3.2.20   文件下载相关命令：BITSAdmin 下载
+
+BITSAdmin 是 Windows 的后台智能传输服务（BITS）命令行管理工具
+
+```
+bitsadmin /transfer getfile http://download.sysinternals.com/files/PSTools.zip C:\Pstools.zip
+```
+
+特点：
+
+- 使用 Windows BITS 服务传输文件
+- 支持后台下载
+- 能够管理下载任务
+- 支持任务进度及传输状态管理
+
+BITSAdmin 仍可用于兼容性管理，但新项目可以优先学习 PowerShell 的 `Start-BitsTransfer`
+
+#### 3.2.21   文件下载相关命令：PowerShell 下载
+
+PowerShell 可以使用 .NET 网络类或自身的 Web 请求命令下载文件
+
+```
+Invoke-WebRequest -Uri "https://example.com/file.zip" -OutFile "C:\Temp\file.zip"
+```
+
+`-Uri`：指定文件 URL
+
+`-OutFile`：指定本地保存路径
+
+原始资料中的 `System.Net.WebClient` 也可以下载文件，但属于较旧的实现方式
+
+```
+(New-Object System.Net.WebClient).DownloadFile("https://example.com/file.zip", "C:\Temp\file.zip")
+```
+
+`-nop` 和 `-exec bypass` 会改变 PowerShell 启动及执行策略行为，不是普通文件下载所必需的参数
+
+#### 3.2.22   文件下载相关命令：浏览器下载
+
+浏览器负责下载文件，通常保存到用户的 Downloads 目录
+
+#### 3.2.23   文件下载相关命令：Rundll32 与远程代码执行
+
+`rundll32.exe` 是 Windows 系统组件，用于调用符合要求的 DLL 导出函数
+
+原始资料中的命令利用了：
+
+- `rundll32.exe`
+- `mshtml`
+- `WinHttp.WinHttpRequest`
+- `ActiveXObject`
+- `eval()`
+
+其行为并不是普通的文件下载，而是通过系统组件获取远程内容并尝试执行
+
+**安全重点：**
+
+- 可能被滥用于远程代码执行
+- 可能被用于绕过常规程序执行监控
+- 需要关注异常的 rundll32 网络连接及其父进程
+- 不应将其作为正常下载文件的工具
+
+#### 3.2.24   下载文件后的安全检查
+
+下载成功不代表文件安全，建议检查
+
+1. 计算 SHA256 哈希
+
+```
+Get-FileHash "C:\Temp\file.zip" -Algorithm SHA256
+```
+
+用于计算文件哈希，方便与可信来源提供的校验值进行比对
+
+2. 检查数字签名
+
+```
+Get-AuthenticodeSignature "C:\Temp\file.exe"
+```
+
+查看文件的数字签名状态及签名者信息，没有数字签名不一定代表恶意，有有效签名也不代表绝对安全
+
+**特别记住一点**：在主机安全排查中，`certutil.exe`、`bitsadmin.exe`、`powershell.exe` 和 `rundll32.exe` 都是值得关注的系统进程。它们本身并不是病毒，关键在于启动参数、父进程、网络连接和实际行为
+
+#### 3.2.25   网卡配置与防火墙管理：网卡信息管理
+
+- 查看网卡信息（查看网卡名称、管理状态、连接状态和接口类型）
+
+```
+netsh interface show interface
+```
+
+- 将指定网卡的 DNS 设置为静态地址
+
+```
+netsh interface ip set dns name="以太网" static 114.114.114.114
+```
+
+- 设置备用 DNS（添加第二个 DNS 服务器）
+
+```
+netsh interface ip add dns name="以太网" 8.8.8.8 index=2
+```
+
+`以太网` 必须替换成实际网卡名称；原命令中的 `primary` 不代表 DNS 服务器优先级，而涉及动态 DNS 注册设置；DNS 服务器顺序由设置及添加顺序决定
+
+- 恢复 DHCP 自动获取 DNS（恢复通过 DHCP 自动获取 DNS 服务器地址）
+
+```
+netsh interface ipv4 set dnsservers name="以太网" source=dhcp
+```
+
+#### 3.2.26   网卡配置与防火墙管理：防火墙管理
+
+- 查看所有防火墙配置文件状态
+
+```
+netsh advfirewall show allprofiles
+```
+
+查看三个防火墙配置文件：
+
+| 配置文件 | 适用网络               |
+| -------- | ---------------------- |
+| Domain   | 域网络                 |
+| Private  | 专用网络，如家庭网络   |
+| Public   | 公用网络，如公共 Wi-Fi |
+
+重点关注防火墙是否开启、入站和出站默认策略
+
+- 开启防火墙（开启所有配置文件的 Windows 防火墙）
+
+```
+netsh advfirewall set allprofiles state on
+```
+
+- 关闭防火墙（关闭所有配置文件的防火墙）
+
+```
+netsh advfirewall set allprofiles state off
+```
+
+不建议在日常使用或企业环境中关闭全部防火墙，排查通信问题时，优先检查具体规则，不要直接关闭整体防护
+
+- 恢复防火墙默认配置（将 Windows 防火墙策略恢复为默认设置）
+
+```
+netsh advfirewall reset
+```
+
+可能删除已有的自定义防火墙规则，执行前建议备份
+
+```
+netsh advfirewall export C:\firewall-backup.wfw
+```
+
+#### 3.2.27   网卡配置与防火墙管理：防火墙规则管理
+
+- 放行 3389 端口
+
+```
+netsh advfirewall firewall add rule name="3389_test" dir=in action=allow protocol=TCP localport=3389
+```
+
+| 参数             | 含义           |
+| ---------------- | -------------- |
+| `name`           | 防火墙规则名称 |
+| `dir=in`         | 入站规则       |
+| `action=allow`   | 允许连接       |
+| `protocol=TCP`   | 指定 TCP 协议  |
+| `localport=3389` | 本机目标端口   |
+
+更安全的实验配置示例（该规则仅允许专用网络配置文件下，来自本地子网的连接）
+
+```
+netsh advfirewall firewall add rule name="3389_test" dir=in action=allow protocol=TCP localport=3389 profile=private remoteip=LocalSubnet
+```
+
+- 删除指定防火墙规则
+
+```
+netsh advfirewall firewall delete rule name="3389_test"
+```
+
+删除名称为 `3389_test` 的规则
+
+- 查看指定规则
+
+```
+netsh advfirewall firewall show rule name="3389_test"
+```
+
+查看规则的详细配置
+
+#### 3.2.28   核心知识总结
+
+这部分实际上是在管理两个不同的网络层面：
+
+网卡配置：决定计算机如何接入网络，以及如何解析域名
+
+防火墙配置：决定哪些网络连接可以进入或离开计算机
+
+核心观点：能够连接网络，不代表允许访问所有服务；端口处于监听状态，也不代表防火墙允许外部连接
+
+排查 Windows 网络问题，可以建立一个固定思路：`网卡状态 → IP/DNS 配置 → 网络连通性 → 端口监听 → 防火墙规则`
+
+#### 3.2.29   网络与系统管理进阶命令：Wi-Fi 信息查看与管理
+
+- 查看已保存的 Wi-Fi 配置文件
+
+```
+netsh wlan show profiles
+```
+
+查看当前 Windows 用户环境中可用的无线网络配置文件
+
+- 查看当前 Wi-Fi 连接
+
+```
+netsh wlan show interfaces
+```
+
+查看无线网卡状态、连接的 SSID、信号强度及连接信息
+
+- 查看指定 Wi-Fi 配置
+
+```
+netsh wlan show profile name="SSID"
+```
+
+注意：增加 `key=clear` 会尝试显示已保存的无线网络密钥明文，属于敏感凭证信息，仅应在本人设备或授权环境中用于密码恢复；不建议批量提取所有已保存 Wi-Fi 密码
+
+- 连接已保存的 Wi-Fi
+
+```
+netsh wlan connect name="配置文件名称"
+```
+
+注意：该操作要求对应配置文件已经存在，且无线网卡可正常使用
+
+#### 3.2.30   网络与系统管理进阶命令：文件上传
+
+- 使用 curl 上传文件
+
+```
+curl --upload-file "文件路径" "可信的上传地址"
+```
+
+通过 HTTP 或 HTTPS 将本地文件上传至指定服务器
+
+| 参数             | 作用                |
+| ---------------- | ------------------- |
+| `--upload-file`  | 指定需要上传的文件  |
+| `--progress-bar` | 显示传输进度        |
+| `-k`             | 跳过 HTTPS 证书验证 |
+
+**安全注意：**
+
+- `-k` 会关闭证书有效性验证，存在中间人攻击风险
+- 上传前应确认目标服务器可信
+- 不要将企业文件、账号凭证或敏感数据上传到未经批准的公共文件分享平台
+
+#### 3.2.31   网络与系统管理进阶命令：服务管理sc
+
+`sc.exe` 是 Windows Service Control 命令行工具，用于管理 Windows 服务
+
+常见管理操作：
+
+| 操作             | 命令               |
+| ---------------- | ------------------ |
+| 查看服务状态     | `sc query 服务名`  |
+| 查看服务配置信息 | `sc qc 服务名`     |
+| 创建服务         | `sc create`        |
+| 启动服务         | `sc start 服务名`  |
+| 停止服务         | `sc stop 服务名`   |
+| 删除服务         | `sc delete 服务名` |
+
+注意：`sc` 支持远程服务管理；创建服务并指定可执行程序路径，可能使程序以服务账户身份运行
+
+**安全重点：** 未授权的服务创建、启动和异常服务路径可能涉及远程执行或持久化，应重点检查服务名称、ImagePath、启动账户和创建时间
+
+#### 3.2.32   网络与系统管理进阶命令：远程桌面与会话管理
+
+- 以管理员模式启动远程桌面
+
+```
+mstsc /admin
+```
+
+作用：启动远程桌面客户端，并请求连接远程计算机的管理会话
+
+注意：`/admin` 不会绕过身份验证；不会自动获得管理员权限；也不代表能够获取或提取登录哈希
+
+- 查看当前登录会话
+
+```
+quser
+```
+
+查看当前计算机的用户登录会话及会话 ID
+
+- tscon 会话连接管理
+
+```
+tscon <会话ID>
+```
+
+用于将指定终端服务会话连接到当前终端；通常需要相应的会话访问权限
+
+注意：会话切换可能影响其他用户的交互操作，属于需要谨慎使用的管理功能，不应未经授权接管他人会话
+
+#### 3.2.33   网络与系统管理进阶命令：进程管理
+
+- 根据进程名称终止进程
+
+```
+taskkill /f /t /im msedge.exe
+```
+
+| 参数  | 作用             |
+| ----- | ---------------- |
+| `/f`  | 强制终止进程     |
+| `/t`  | 同时终止其子进程 |
+| `/im` | 指定进程名称     |
+
+- 根据 PID 终止进程
+
+```
+taskkill /f /pid 17676
+```
+
+根据进程 PID 强制终止指定进程
+
+注意：结束系统关键进程或业务进程可能导致系统异常、数据丢失或业务中断
+
+#### 3.2.34   网络与系统管理进阶命令：远程主机进程查看
+
+- tasklist 远程查询
+
+```
+tasklist /s 主机IP
+```
+
+作用：查询远程计算机的进程信息
+
+| 参数 | 作用             |
+| ---- | ---------------- |
+| `/s` | 指定远程计算机   |
+| `/u` | 指定登录用户名   |
+| `/p` | 指定登录密码     |
+| `/v` | 显示详细进程信息 |
+
+安全注意：不要将真实密码直接写入命令行，避免密码暴露在命令历史、脚本或进程参数中
+
+远程查询还受到 RPC、远程管理权限和防火墙配置影响
+
+#### 3.2.35   网络与系统管理进阶命令：runas 用户身份切换
+
+- 以其他用户启动程序
+
+```
+runas /user:用户名 "cmd.exe"
+```
+
+作用：以指定用户身份启动程序，系统会要求输入相应密码
+
+例如：`runas /user:Administrator "cmd.exe"`
+
+- 保存凭证参数
+
+`/savecred` 用于保存并复用此前输入的凭证
+
+原始资料中的：`runas /user:administrator /savecred "cmd.exe /k whoami"`
+
+需要特别注意：
+
+- `whoami` 可以验证实际运行身份
+- `/savecred` 会保存凭证供后续调用
+- 在多人共用的计算机上使用可能造成凭证泄露或权限滥用
+
+建议日常管理优先使用不保存凭证的方式
+
+#### 3.2.36   网络与系统管理进阶命令：开机启动目录
+
+Windows 存在两个常见的 Startup 启动文件夹
+
+- 当前用户启动目录
+
+```
+C:\Users\用户名\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\
+```
+
+作用：当前用户登录时运行其中符合启动条件的快捷方式或程序
+
+- 所有用户公共启动目录
+
+```
+C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\
+```
+
+作用：为所有适用用户提供公共启动项目
+
+**安全分析**
+
+启动目录是 Windows 常见的自动启动位置之一
+
+安全排查时重点关注：
+
+- 是否存在陌生快捷方式
+- 是否存在可疑脚本
+- 启动目标是否指向临时目录
+- 文件创建时间是否异常
+- 启动程序是否具有可信数字签名
+
+注意：启动目录只是 Windows 持久化机制之一，并不代表所有开机启动项都位于这里
+
+**特别建议记住的三个知识点**
+
+1. Service 与 Process 的区别： 服务是一种系统后台运行机制，进程是程序运行时的实例。一个服务可以对应一个进程，也可能多个服务共享一个进程
+2. Session 与 User 的区别： 一个用户可以有多个登录会话，不能简单地把用户数量等同于会话数量
+3. Startup 与 Persistence 的关系： Startup 是一种持久化位置，但注册表 Run 键、计划任务、Windows 服务等也可能实现自动启动
+
+#### 3.2.37   域环境信息收集命令：查看当前域环境
+
+- 查看当前用户及 SID
+
+```
+whoami /user
+```
+
+查看当前用户身份及 SID（安全标识符）
+
+注意：该命令查看的是身份，不是完整权限。查看用户组和特权还需要
+
+```
+whoami /groups
+whoami /priv
+```
+
+- 查看当前计算机的域信息
+
+```
+net config workstation
+```
+
+查看工作站配置，包括：计算机名称、当前用户名、工作站服务信息、登录域或工作组信息
+
+- 查看域名
+
+```
+echo %USERDOMAIN%
+```
+
+查看当前登录账户所属的域或本地计算机名称
+
+#### 3.2.38   域环境信息收集命令：域用户与用户组信息
+
+- 查询域用户（查看当前域中的用户账户列表）
+
+```
+net user /domain
+```
+
+- 查询域管理员（查看 Domain Admins（域管理员组）的成员）
+
+```
+net group "Domain Admins" /domain
+```
+
+- 查询企业管理员（查看 Enterprise Admins（企业管理员组）的成员）
+
+```
+net group "Enterprise Admins" /domain
+```
+
+注意：Enterprise Admins 是林级高权限组，通常位于林根域
+
+- 查询域本地管理组（查询当前域控制器所处理的域内 Administrators 本地组信息）
+
+```
+net localgroup Administrators /domain
+```
+
+注意：这不代表已经收集了域内所有计算机的本地管理员成员
+
+- 查询域计算机组
+
+```
+net group "Domain Computers" /domain
+```
+
+- 查询域控制器组
+
+```
+net group "Domain Controllers" /domain
+```
+
+查看 Domain Controllers 组中的域控制器计算机账户
+
+#### 3.2.39   域环境信息收集命令：域控制器与网络信息
+
+- 查看域时间
+
+```
+net time /domain
+```
+
+域环境中的时间同步非常重要，Kerberos 身份验证对客户端与域控制器之间的时间偏差有要求
+
+- 查看域列表（查看可发现的域或工作组）
+
+```
+net view /domain
+```
+
+- 查看指定域中的计算机
+
+```
+net view /domain:example.local
+```
+
+查看指定域中可通过该网络发现机制枚举的计算机
+
+注意：该结果不一定包含域内全部计算机
+
+- 通过 DNS SRV 记录查询域控制器
+
+```
+nslookup -type=SRV _ldap._tcp.dc._msdcs.example.local
+```
+
+作用：查询 Active Directory 域控制器的 LDAP 服务定位记录
+
+返回信息通常包括：
+
+- 域控制器主机名
+- LDAP 服务端口
+- Priority（优先级）
+- Weight（权重）
+
+其中 LDAP 默认端口通常为 389
+
+#### 3.2.40   域环境信息收集命令：域安全策略
+
+- 查看域密码策略（查看当前域的账户与密码策略）
+
+```
+net accounts /domain
+```
+
+重点关注：
+
+- 密码最小长度
+- 密码最长有效期
+- 密码历史记录
+- 密码最短使用期限
+- 账户锁定阈值
+- 账户锁定时间
+
+#### 3.2.41   域环境信息收集命令：域信任关系
+
+- 查看域信任关系
+
+```
+nltest /domain_trusts
+```
+
+- 详细查看域信任
+
+```
+nltest /domain_trusts /all_trusts /v
+```
+
+- 指定域控制器查询
+
+```
+nltest /domain_trusts /all_trusts /v /server:DC主机名
+```
+
+注意：`/server` 指定的是服务器名称，不应直接把任意 IP 地址当作域控制器名称
+
+#### 3.2.42   域环境信息收集命令：域账户与权限变更
+
+以下属于管理操作，不属于只读信息收集：
+
+- 创建域用户：`net user` 配合 `/add /domain`
+- 修改域用户组成员：`net group` 配合 `/add /domain`
+- Domain Admins 和 Enterprise Admins 成员变更涉及极高权限
+
+**安全原则：** 域管理员组和企业管理员组的成员变更必须经过授权和审批。尤其不能将普通测试账户随意加入这些高权限组
 
