@@ -3356,9 +3356,9 @@ ETag: "abc123"
 | `Proxy-Authenticate`  | 代理认证要求 ⭐ ⭐     |
 | `Proxy-Authorization` | 代理认证信息 ⭐ ⭐     |
 | `Trailer`             | 声明报文末尾字段 ⭐ ⭐ |
-| `TE`                  | 传输编码协商 ⭐       |
-| `Transfer-Encoding`   | 报文传输编码         |
-| `Upgrade`             | 协议升级             |
+| `TE`                  | 传输编码协商 ⭐ ⭐     |
+| `Transfer-Encoding`   | 报文传输编码 ⭐ ⭐ ⭐   |
+| `Upgrade`             | 协议升级 ⭐ ⭐         |
 
 举个例子：
 
@@ -3381,3 +3381,12 @@ X-Custom: internal
 ```
 
 此时 `X-Custom` 也属于当前连接专用字段，代理转发前必须将它移除
+
+| 协议     | Connection | Transfer-Encoding | TE                |
+| -------- | ---------- | ----------------- | ----------------- |
+| HTTP/1.1 | 支持       | 支持              | 支持              |
+| HTTP/2   | 禁止       | 禁止              | 仅允许 `trailers` |
+| HTTP/3   | 禁止       | 禁止              | 仅允许 `trailers` |
+
+这对研究 HTTP 请求走私尤其重要，因为现实中的代理可能涉及 HTTP/2 → HTTP/1.1 等协议转换
+
